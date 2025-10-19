@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Junkers Køreskole — Tilmelding</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{margin:0;background:#f4f6f8;color:#111;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+    .card{max-width:900px;width:100%;background:white;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.08);display:grid;grid-template-columns:1fr 420px;overflow:hidden;}
+    .left{padding:30px;background:linear-gradient(180deg,#0b6cff22,#0b6cff11);}
+    h1{margin:0 0 8px;font-size:26px}
+    p.lead{margin:0 0 18px;color:#333}
+    .features{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .chip{background:#eef6ff;padding:8px 10px;border-radius:8px;font-size:13px}
+    .right{padding:24px;background:#fff}
+    form{display:flex;flex-direction:column;gap:10px}
+    label{font-size:13px;color:#333}
+    input,textarea,select,button{font-size:15px;padding:10px;border-radius:8px;border:1px solid #e2e8f0}
+    textarea{min-height:90px;resize:vertical}
+    button{background:#0b6cff;color:white;border:none;cursor:pointer}
+    .hint{font-size:13px;color:#666;margin-top:6px}
+    .footer{font-size:12px;color:#666;margin-top:10px}
+    @media (max-width:880px){
+      .card{grid-template-columns:1fr; padding:0}
+      .left{order:2}
+      .right{order:1}
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="region" aria-label="Junkers Køreskole tilmelding">
+    <div class="left">
+      <h1>‼️ JUNKERS KØRESKOLE ER ÅBEN ‼️</h1>
+      <p class="lead">Tag kontrollen — lær at køre sikkert (og have det sjovt undervejs). Tilmeld dig vores kørekurser i dag!</p>
+
+      <div class="features">
+        <div class="chip">Teori & Praktik</div>
+        <div class="chip">MC, Trailer & Traktor</div>
+        <div class="chip">Erfarne kørelærere</div>
+        <div class="chip">Sjove timer</div>
+      </div>
+
+      <p class="hint">Åbent for tilmelding — udfyld formularen til højre. Når du trykker 'Tilmeld', sender vi oplysninger til vores Discord (administration får besked).</p>
+      <p class="footer">Adresse: Junkersvej 24 · Kontakt via Discord · Pladserne går stærkt!</p>
+    </div>
+
+    <div class="right">
+      <h2>Tilmeld dig</h2>
+
+      <form id="signupForm">
+        <label for="name">Navn</label>
+        <input id="name" name="name" required placeholder="Fuldtnavn">
+
+        <label for="age">Alder</label>
+        <input id="age" name="age" type="number" min="14" max="120" required placeholder="fx 18">
+
+        <label for="license">Hvilket kørekort vil du tage?</label>
+        <select id="license" name="license">
+          <option value="B">B - Personbil</option>
+          <option value="A">A - Motorcykel</option>
+          <option value="BE">BE - Trailer</option>
+          <option value="T">T - Traktor</option>
+        </select>
+
+        <label for="msg">Besked / Kommentar</label>
+        <textarea id="msg" name="message" placeholder="Fx foretrukket tidspunkt, særlige behov..."></textarea>
+
+        <button type="submit">Tilmeld nu</button>
+
+        <p id="status" class="hint" aria-live="polite"></p>
+      </form>
+
+      <p class="hint" style="margin-top:12px">
+        Tekniske noter: formularen sender data til din server på <code>/send</code>. Serveren skal videresende til Discord-webhook (ses i serverkoden). Dette undgår CORS-problemer og holder webhook-URL sikker.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('signupForm');
+    const statusEl = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.textContent = 'Sender tilmelding...';
+
+      const payload = {
+        name: form.name.value.trim(),
+        age: form.age.value,
+        license: form.license.value,
+        message: form.message.value.trim()
+      };
+
+      try {
+        // POST til din egen server; serveren videresender til Discord webhook
+        const res = await fetch('/send', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error('Serverfejl: ' + text);
+        }
+
+        statusEl.textContent = 'Tilmelding sendt! Vi kontakter dig snart på Discord.';
+        form.reset();
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'Fejl ved afsendelse — se console. Hvis du hoster statisk, deploy venligst server-proxyen.';
+      }
+    });
+  </script>
+</body>
+</html>
